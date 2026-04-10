@@ -1,0 +1,82 @@
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
+
+  <h1 style="text-align: center; color: #333;">Reservas de Citas Bookit</h1>
+
+  <div style="margin: 30px 0;">
+    <h2>Servicios Disponibles</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
+      @for (service of services(); track service.id) {
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+          <h3>{{ service.nombre }}</h3>
+          <p>{{ service.descripcion }}</p>
+          <small>Duración: {{ service.duracion }} minutos</small>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div style="background: #f9f9f9; padding: 20px; border-radius: 10px; margin: 30px 0;">
+    <h2>Registrar Nueva Cita</h2>
+    <form (ngSubmit)="createAppointment()" style="display: grid; gap: 12px; grid-template-columns: 1fr 1fr;">
+      <input [(ngModel)]="newAppointment().clienteNombre" name="nombre" placeholder="Nombre completo" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+      <input [(ngModel)]="newAppointment().clienteCorreo" name="correo" type="email" placeholder="Correo electrónico" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+      <input [(ngModel)]="newAppointment().fecha" name="fecha" type="date" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+      <input [(ngModel)]="newAppointment().hora" name="hora" type="time" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+
+      <select [(ngModel)]="newAppointment().servicioId" name="servicio" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; grid-column: span 2;">
+        <option value="0" disabled>Selecciona un servicio...</option>
+        @for (s of services(); track s.id) {
+          <option [value]="s.id">{{ s.nombre }} ({{ s.duracion }} min)</option>
+        }
+      </select>
+
+      <button type="submit" style="grid-column: span 2; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer;">
+        Reservar Cita
+      </button>
+    </form>
+  </div>
+
+  <div>
+    <h2>Mis Citas</h2>
+    <div style="margin-bottom: 15px;">
+      <button (click)="changeFilter('ALL')" style="margin-right: 8px; padding: 8px 16px;">Todas</button>
+      <button (click)="changeFilter('PENDING')" style="margin-right: 8px; padding: 8px 16px;">Pendientes</button>
+      <button (click)="changeFilter('DONE')" style="margin-right: 8px; padding: 8px 16px;">Atendidas</button>
+      <button (click)="changeFilter('CANCELLED')" style="padding: 8px 16px;">Canceladas</button>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background: #f0f0f0;">
+          <th style="padding: 10px; text-align: left;">Cliente</th>
+          <th style="padding: 10px; text-align: left;">Servicio</th>
+          <th style="padding: 10px; text-align: left;">Fecha y Hora</th>
+          <th style="padding: 10px; text-align: center;">Estado</th>
+          <th style="padding: 10px; text-align: center;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (app of filteredAppointments(); track app.id) {
+          <tr>
+            <td style="padding: 10px;">{{ app.clienteNombre }}</td>
+            <td style="padding: 10px;">{{ app.servicio.nombre }}</td>
+            <td style="padding: 10px;">{{ app.fecha }} {{ app.hora }}</td>
+            <td style="padding: 10px; text-align: center; font-weight: bold;">
+              {{ app.estado }}
+            </td>
+            <td style="padding: 10px; text-align: center;">
+              @if (app.estado === 'PENDING') {
+                <button (click)="markAsDone(app.id)" style="margin-right: 8px; background: #28a745; color: white; border: none; padding: 6px 12px; border-radius: 4px;">✅ Atendida</button>
+                <button (click)="cancelAppointment(app.id)" style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px;">❌ Cancelar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (error()) {
+    <p style="color: red; text-align: center; margin-top: 20px;">{{ error() }}</p>
+  }
+</div>
